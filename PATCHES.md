@@ -77,9 +77,25 @@ Packaging), so these change nothing in our binaries.
   characters, so an é typed for a blank arrives as one key. Other
   terminals get bytes as before; the dictionaries are unchanged.
 
-Windows: not built. It would need LockFileEx instead of flock for the
-score file, GetModuleFileName instead of /proc/self/exe, and a wide
-PDCurses.
+Windows x64 and ARM64 (since 1.0.3-av.2; `x86_64-pc-windows-gnu`,
+`aarch64-pc-windows-gnu`, `lexter-<target>.zip` with `lexter.exe` and the
+dictionaries): built in MSYS2 with clang against a wide PDCurses 3.9
+(`asciiverse/win-pdcurses.sh`, pinned by its commit) that draws in the
+Windows console, linked statically.
+
+- `src/paths.c`, under `_WIN32` only: the program's folder comes from
+  `GetModuleFileName` (for the dictionaries beside `lexter.exe`), and the
+  high scores and settings go to `%APPDATA%\lexter`.
+- `asciiverse/win/lexter-win.h`, included first on Windows: files open in
+  binary mode (the score file is raw records, the dictionaries Latin-1);
+  the score file's `fcntl()` locks go through `LockFileEx`, waiting as
+  `F_SETLKW` does; `random()` gives 31 bits, as `lang.c` expects (it
+  divides by 2^31); `mkdir()` takes a mode.
+- `asciiverse/win/`: stand-ins for `<pwd.h>` (the Windows user name from
+  `%USERNAME%`), `<langinfo.h>` (UTF-8: PDCurses is built to take UTF-8)
+  and `<sys/file.h>`; `asciiverse/win-compat.h` for the rest.
+- macOS: both architectures on the Intel runner (`-arch`), since the arm64
+  runners were often not available.
 - **How to play it, at the top of README.** A short note on installing and
   starting it with av, or from a release archive; the original text follows
   unchanged.

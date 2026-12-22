@@ -32,6 +32,17 @@ static const char *exe_dir(void)
 
 	if(_NSGetExecutablePath(buf, &size) != 0 || !realpath(buf, dir))
 		return NULL;
+#elif defined(_WIN32)
+	/* Asciiverse: the .exe's own path, with / for \ */
+	DWORD len = GetModuleFileNameA(NULL, dir, sizeof(dir) - 1);
+	char *c;
+
+	if(len == 0 || len >= sizeof(dir) - 1)
+		return NULL;
+	dir[len] = 0;
+	for(c = dir; *c; c++)
+		if(*c == '\\')
+			*c = '/';
 #else
 	ssize_t len = readlink("/proc/self/exe", dir, sizeof(dir) - 1);
 
@@ -91,6 +102,14 @@ const char *paths_userfile(const char *name)
 	const char *xdg = getenv("XDG_DATA_HOME");
 	const char *home = getenv("HOME");
 
+#ifdef _WIN32
+	/* Asciiverse: on Windows, %APPDATA%\lexter */
+	const char *appdata = getenv("APPDATA");
+
+	if(appdata && *appdata)
+		snprintf(dir, sizeof(dir), "%s/lexter", appdata);
+	else
+#endif
 	if(xdg && *xdg == '/')
 		snprintf(dir, sizeof(dir), "%s/lexter", xdg);
 	else if(home && *home)

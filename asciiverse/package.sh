@@ -9,6 +9,11 @@ cd "$(dirname "$0")/.."
 target="$1"
 stage=stage/lexter
 rm -rf "$stage" && mkdir -p "$stage" dist
-cp out/lexter out/dict.en out/dict.fr out/lexter.6 README COPYING PATCHES.md "$stage/"
-tar -czf "dist/lexter-$target.tar.gz" -C "$stage" .
+if [ -f out/lexter.exe ]; then
+  cp out/lexter.exe out/dict.en out/dict.fr out/lexter.6 README COPYING PATCHES.md "$stage/"
+  (cd "$stage" && zip -qr "../../dist/lexter-$target.zip" .)
+else
+  cp out/lexter out/dict.en out/dict.fr out/lexter.6 README COPYING PATCHES.md "$stage/"
+  tar -czf "dist/lexter-$target.tar.gz" -C "$stage" .
+fi
 ls dist
